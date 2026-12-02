@@ -322,7 +322,7 @@ export default function PaginaIkarusWeb({ jogador, admin, onEntrar, onCriarConta
         <div className="ikw-cab">
           <small>Progressão</small>
           <h2>Upar tem peso</h2>
-          <p>Cada nível conta. As skills liberam conforme você sobe, e você monta os atributos do seu jeito.</p>
+          <p>Cada nível conta. As skills liberam conforme você sobe, e os status seguem a matemática do Lineage 2: atributos da classe, nada de ponto inventado.</p>
         </div>
         <div className="ikw-numeros">
           {progressao.map((x) => (

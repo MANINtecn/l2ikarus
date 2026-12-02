@@ -28,9 +28,9 @@ export const andares = [
 
 export const progressao = [
   { valor: '99', rotulo: 'níveis' },
-  { valor: '5', rotulo: 'pontos por nível' },
-  { valor: '4', rotulo: 'atributos: FOR, INT, AGI, VIT' },
-  { valor: 'Grátis', rotulo: 'reset de pontos, sempre' },
+  { valor: '6', rotulo: 'atributos do L2: STR, DEX, CON, INT, WIT, MEN' },
+  { valor: 'CP', rotulo: 'HP, MP e CP calculados como no L2' },
+  { valor: 'L2', rotulo: 'itens, mobs e chefes do Lineage 2' },
 ]
 
 // L2 classico x L2 Ikarus: [tema, classico, ikarus]
