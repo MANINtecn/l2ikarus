@@ -39,7 +39,7 @@ export default function SiegeAdmin() {
   const [falha, setFalha] = useState('')
   const [msg, setMsg] = useState(null)
   const [enviando, setEnviando] = useState(false)
-  const [form, setForm] = useState({ quando: '', semanal: true, minMembros: 5, duracaoMin: 120, dropChance: 2, fechaHoras: 42, claSiege: 4, claJuntos: 3, claNv1: 20000, claNv2: 100000, claNv3: 250000 })
+  const [form, setForm] = useState({ quando: '', semanal: true, minMembros: 5, duracaoMin: 120, dropChance: 2, fechaHoras: 42, claSiege: 4, claJuntos: 3, claNv1: 20000, claNv2: 100000, claNv3: 250000, obraVida: 100 })
 
   // preencher = copiar o que esta no servidor para os campos (so' na abertura e depois de salvar,
   // para a atualizacao automatica nao apagar o que se esta digitando)
@@ -49,7 +49,7 @@ export default function SiegeAdmin() {
     if (preencher) setForm({
       quando: paraCampo(e.agenda ? e.agenda.quando : proximoDomingo()),
       semanal: e.agenda ? e.agenda.semanal : true,
-      minMembros: e.cfg.minMembros, duracaoMin: e.cfg.duracaoMin, dropChance: e.cfg.dropChance ?? 2, fechaHoras: e.cfg.fechaHoras ?? 42, claSiege: e.cfg.claSiege ?? 4, claJuntos: e.cfg.claJuntos ?? 3, claNv1: e.cfg.claNv1 ?? 20000, claNv2: e.cfg.claNv2 ?? 100000, claNv3: e.cfg.claNv3 ?? 250000,
+      minMembros: e.cfg.minMembros, duracaoMin: e.cfg.duracaoMin, dropChance: e.cfg.dropChance ?? 2, fechaHoras: e.cfg.fechaHoras ?? 42, claSiege: e.cfg.claSiege ?? 4, claJuntos: e.cfg.claJuntos ?? 3, claNv1: e.cfg.claNv1 ?? 20000, claNv2: e.cfg.claNv2 ?? 100000, claNv3: e.cfg.claNv3 ?? 250000, obraVida: e.cfg.obraVida ?? 100,
     })
   }
 
@@ -182,7 +182,11 @@ export default function SiegeAdmin() {
             <span style={labelStyle}>ADENA DO NÍVEL 3</span>
             <input type="number" min="0" max="100000000" value={form.claNv3} onChange={campo('claNv3')} style={{ ...inputStyle, width: '200px' }} />
           </label>
-          <button disabled={enviando} onClick={() => mandar({ acao: 'config', minMembros: Number(form.minMembros), duracaoMin: Number(form.duracaoMin), dropChance: Number(form.dropChance), fechaHoras: Number(form.fechaHoras), claSiege: Number(form.claSiege), claJuntos: Number(form.claJuntos), claNv1: Number(form.claNv1), claNv2: Number(form.claNv2), claNv3: Number(form.claNv3) }, 'Regras salvas.')} style={botao(OURO)}>SALVAR REGRAS</button>
+          <label>
+            <span style={labelStyle}>VIDA DOS PORTÕES E TORRES (% DA DO L2)</span>
+            <input type="number" min="1" max="500" value={form.obraVida} onChange={campo('obraVida')} style={{ ...inputStyle, width: '200px' }} />
+          </label>
+          <button disabled={enviando} onClick={() => mandar({ acao: 'config', minMembros: Number(form.minMembros), duracaoMin: Number(form.duracaoMin), dropChance: Number(form.dropChance), fechaHoras: Number(form.fechaHoras), claSiege: Number(form.claSiege), claJuntos: Number(form.claJuntos), claNv1: Number(form.claNv1), claNv2: Number(form.claNv2), claNv3: Number(form.claNv3), obraVida: Number(form.obraVida) }, 'Regras salvas.')} style={botao(OURO)}>SALVAR REGRAS</button>
         </div>
         <p style={notaStyle}>
           Valendo agora: mínimo {cfg.minMembros} membro(s) (clã + aliado), duração {cfg.duracaoMin} min, drop {cfg.dropChance}% em qualquer mob,
