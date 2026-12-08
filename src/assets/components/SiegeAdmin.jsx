@@ -1,0 +1,176 @@
+import { useEffect, useState } from 'react'
+
+/**
+ * Aba SIEGE do painel admin: castelo de Dion no L2 Ikarus Web. Iniciar, encerrar, agendar, cancelar
+ * e mudar as regras. Quem guarda o estado e' o servidor do jogo (ver api/_siege.js).
+ * Componente proprio: o AdminPanel ja' passa de 1000 linhas.
+ */
+
+const inputStyle = {
+  background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)',
+  color: '#fff', padding: '0.65rem 0.8rem', borderRadius: '6px', fontSize: '0.85rem', outline: 'none', colorScheme: 'dark',
+}
+const labelStyle = { fontSize: '0.6rem', color: 'var(--text-mute)', letterSpacing: '2px', display: 'block', marginBottom: '0.4rem' }
+const tituloStyle = { fontSize: '0.62rem', color: 'var(--gold)', letterSpacing: '3px', margin: '0 0 1rem' }
+const notaStyle = { fontSize: '0.72rem', color: 'var(--text-mute)', margin: '0.5rem 0 0', lineHeight: 1.5 }
+const painelStyle = { padding: '1.4rem', marginBottom: '1.2rem' }
+const linhaStyle = { display: 'flex', flexWrap: 'wrap', gap: '0.8rem', alignItems: 'flex-end' }
+const botao = (cor) => ({
+  background: `rgba(${cor},0.12)`, border: `1px solid rgba(${cor},0.45)`, color: `rgb(${cor})`,
+  padding: '0.65rem 1.2rem', borderRadius: '6px', fontSize: '0.68rem', letterSpacing: '2px', cursor: 'pointer',
+})
+const OURO = '197,160,89', VERMELHO = '255,90,90'
+
+const dataTxt = (ms) => new Date(ms).toLocaleString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+const paraCampo = (ms) => {
+  const d = new Date(ms), p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
+}
+const proximoDomingo = () => {
+  const d = new Date()
+  d.setDate(d.getDate() + ((7 - d.getDay()) % 7))
+  d.setHours(18, 0, 0, 0)
+  if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 7)
+  return d.getTime()
+}
+
+export default function SiegeAdmin() {
+  const [siege, setSiege] = useState(null)
+  const [falha, setFalha] = useState('')
+  const [msg, setMsg] = useState(null)
+  const [enviando, setEnviando] = useState(false)
+  const [form, setForm] = useState({ quando: '', semanal: true, minMembros: 5, duracaoMin: 120 })
+
+  // preencher = copiar o que esta no servidor para os campos (so' na abertura e depois de salvar,
+  // para a atualizacao automatica nao apagar o que se esta digitando)
+  const receber = (e, preencher) => {
+    setSiege(e)
+    setFalha('')
+    if (preencher) setForm({
+      quando: paraCampo(e.agenda ? e.agenda.quando : proximoDomingo()),
+      semanal: e.agenda ? e.agenda.semanal : true,
+      minMembros: e.cfg.minMembros, duracaoMin: e.cfg.duracaoMin,
+    })
+  }
+
+  const carregar = async (preencher) => {
+    try {
+      const r = await fetch('/api/admin/siege')
+      const d = await r.json().catch(() => ({}))
+      if (!r.ok || !d.estado) return setFalha(d.error || 'Não consegui ler a siege.')
+      receber(d.estado, preencher)
+    } catch {
+      setFalha('Sem conexão com o site.')
+    }
+  }
+
+  useEffect(() => {
+    carregar(true)
+    const t = setInterval(() => carregar(false), 15000)
+    return () => clearInterval(t)
+  }, [])
+
+  const mandar = async (corpo, certo, pergunta) => {
+    if (pergunta && !window.confirm(pergunta)) return
+    setEnviando(true)
+    setMsg({ tipo: 'espera', txt: 'Enviando...' })
+    try {
+      const r = await fetch('/api/admin/siege', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo),
+      })
+      const d = await r.json().catch(() => ({}))
+      if (d.estado) receber(d.estado, r.ok)
+      setMsg(r.ok ? { tipo: 'ok', txt: certo } : { tipo: 'erro', txt: d.error || 'Não deu certo.' })
+    } catch {
+      setMsg({ tipo: 'erro', txt: 'Sem conexão com o site.' })
+    }
+    setEnviando(false)
+  }
+
+  const agendar = () => {
+    const quando = new Date(form.quando).getTime()
+    if (!quando) return setMsg({ tipo: 'erro', txt: 'Escolha o dia e o horário.' })
+    mandar({ acao: 'agendar', quando, semanal: form.semanal }, 'Siege agendada.')
+  }
+
+  if (!siege) {
+    return (
+      <div className="glass-panel" style={painelStyle}>
+        <p style={{ ...notaStyle, margin: 0 }}>{falha || 'Carregando...'}</p>
+        {falha && <button onClick={() => carregar(true)} style={{ ...botao(OURO), marginTop: '1rem' }}>TENTAR DE NOVO</button>}
+      </div>
+    )
+  }
+
+  const { andamento, agenda, cfg, dono, historico = [] } = siege
+  const campo = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+
+  return (
+    <div style={{ maxWidth: '820px' }}>
+      <div className="glass-panel" style={{ ...painelStyle, borderLeft: `3px solid ${andamento ? '#4ade80' : 'var(--gold)'}` }}>
+        <p style={tituloStyle}>SIEGE · CASTELO DE DION</p>
+        <p style={{ color: andamento ? '#4ade80' : '#fff', fontSize: '1.1rem', margin: 0 }}>
+          {andamento ? `Em andamento. Termina ${dataTxt(andamento.fim)}.`
+            : agenda ? `Agendada: ${dataTxt(agenda.quando)}${agenda.semanal ? ' (toda semana)' : ''}.`
+              : 'Parada. Nenhuma siege agendada.'}
+        </p>
+        <p style={notaStyle}>
+          Dono do castelo: {dono ? 'um clã' : 'o servidor'}
+          {andamento && agenda ? ` · próxima: ${dataTxt(agenda.quando)}` : ''}
+        </p>
+        <div style={{ ...linhaStyle, marginTop: '1rem' }}>
+          {andamento
+            ? <button disabled={enviando} onClick={() => mandar({ acao: 'encerrar' }, 'Siege encerrada.', 'Encerrar a siege em andamento?')} style={botao(VERMELHO)}>ENCERRAR AGORA</button>
+            : <button disabled={enviando} onClick={() => mandar({ acao: 'iniciar' }, 'Siege iniciada.', 'Iniciar a siege agora para todos os jogadores?')} style={botao(OURO)}>INICIAR AGORA</button>}
+          {agenda && <button disabled={enviando} onClick={() => mandar({ acao: 'cancelar' }, 'Agendamento cancelado.', 'Cancelar o agendamento da siege?')} style={botao(VERMELHO)}>CANCELAR AGENDAMENTO</button>}
+        </div>
+        {msg && <p role="status" style={{ ...notaStyle, color: msg.tipo === 'erro' ? '#ff6b6b' : msg.tipo === 'ok' ? '#4ade80' : 'var(--text-mute)' }}>{msg.txt}</p>}
+        {falha && <p style={{ ...notaStyle, color: '#ff6b6b' }}>{falha} Os dados acima podem estar velhos.</p>}
+      </div>
+
+      <div className="glass-panel" style={painelStyle}>
+        <p style={tituloStyle}>AGENDAR</p>
+        <div style={linhaStyle}>
+          <label>
+            <span style={labelStyle}>DIA E HORÁRIO (SEU RELÓGIO)</span>
+            <input type="datetime-local" value={form.quando} onChange={campo('quando')} style={inputStyle} />
+          </label>
+          <label style={{ color: '#fff', fontSize: '0.8rem', display: 'flex', gap: '0.5rem', alignItems: 'center', paddingBottom: '0.65rem' }}>
+            <input type="checkbox" checked={form.semanal} onChange={(e) => setForm({ ...form, semanal: e.target.checked })} />
+            Repetir toda semana
+          </label>
+          <button disabled={enviando} onClick={agendar} style={botao(OURO)}>AGENDAR</button>
+        </div>
+      </div>
+
+      <div className="glass-panel" style={painelStyle}>
+        <p style={tituloStyle}>REGRAS</p>
+        <div style={linhaStyle}>
+          <label>
+            <span style={labelStyle}>MÍNIMO DE MEMBROS (CLÃ + ALIADO)</span>
+            <input type="number" min="1" max="35" value={form.minMembros} onChange={campo('minMembros')} style={{ ...inputStyle, width: '200px' }} />
+          </label>
+          <label>
+            <span style={labelStyle}>DURAÇÃO EM MINUTOS (L2: 120)</span>
+            <input type="number" min="1" max="240" value={form.duracaoMin} onChange={campo('duracaoMin')} style={{ ...inputStyle, width: '200px' }} />
+          </label>
+          <button disabled={enviando} onClick={() => mandar({ acao: 'config', minMembros: Number(form.minMembros), duracaoMin: Number(form.duracaoMin) }, 'Regras salvas.')} style={botao(OURO)}>SALVAR REGRAS</button>
+        </div>
+        <p style={notaStyle}>
+          Valendo agora: mínimo {cfg.minMembros}, duração {cfg.duracaoMin} min. O mínimo de membros só passa a ter efeito quando
+          existir a inscrição de clãs. A duração vale para a próxima siege que começar.
+        </p>
+      </div>
+
+      {historico.length > 0 && (
+        <div className="glass-panel" style={painelStyle}>
+          <p style={tituloStyle}>HISTÓRICO</p>
+          {historico.map((l, i) => {
+            const [quando, ...resto] = l.split(' ')
+            return <p key={i} style={{ ...notaStyle, margin: '0 0 0.3rem' }}>{new Date(quando).toLocaleString('pt-BR')} · {resto.join(' ')}</p>
+          })}
+        </div>
+      )}
+    </div>
+  )
+}

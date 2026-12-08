@@ -258,6 +258,10 @@
       "destination": "/api/admin?action=galeria"
     },
     {
+      "source": "/api/admin/siege",
+      "destination": "/api/admin?action=siege"
+    },
+    {
       "source": "/api/player/ticket",
       "destination": "/api/player?action=ticket"
     },

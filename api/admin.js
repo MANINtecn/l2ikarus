@@ -2,6 +2,7 @@ import crypto from 'crypto'
 import { getConnection } from './_db.js'
 import { LINK_CHAVES, SQL_TABELA, validarLink, lerLinks } from './_links.js'
 import { SQL_TABELA_GALERIA, lerGaleria, subirImagem, apagarImagem, limparLegenda } from './_galeria.js'
+import { painelSiege } from './_siege.js'
 import { createRequire } from 'module'
 const require = createRequire(import.meta.url)
 const ITEMS_DB = require('./items-db.json')
@@ -199,6 +200,8 @@ export default async function handler(req, res) {
   const admin = requireAdmin(req, res)
   if (!admin) return
   const action = getAction(req)
+  // siege do L2 Ikarus Web: fala com o servidor do jogo, nao precisa do banco
+  if (action === 'siege') return painelSiege(req, res)
   const db = await getConnection()
   // IKARUS 2026-07-16: server=interlude (query ou body) roteia CODIGOS e OFERTAS pro
   // banco proprio do Interlude (l2jacis). Ikoin/contas/stats continuam no banco do
