@@ -190,6 +190,21 @@ export default function SiegeAdmin() {
         </p>
       </div>
 
+      {siege.clas && (
+        <div className="glass-panel" style={painelStyle}>
+          <p style={tituloStyle}>CLÃS DO SERVIDOR · {siege.clas.length}</p>
+          {siege.clas.length === 0 && <p style={{ ...notaStyle, margin: 0 }}>Nenhum clã criado ainda.</p>}
+          {siege.clas.map((c) => (
+            <label key={c.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.8rem', margin: '0 0 0.6rem', color: '#fff', fontSize: '0.85rem' }}>
+              <span style={{ flex: '1 1 260px' }}>{c.nome} [{c.sigla}] · líder {c.lider} · {c.membros} membro(s){c.alianca ? ` · aliança com ${c.alianca}` : ''} · reputação {c.rep}</span>
+              <select disabled={enviando} value={c.nivel} onChange={(e) => mandar({ acao: 'cla_nivel', cla: c.id, nivel: Number(e.target.value) }, 'Nível do clã alterado.', `Colocar o clã ${c.nome} no nível ${e.target.value}?`)} style={{ ...inputStyle, width: '130px' }}>
+                {[0, 1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Nível {n}</option>)}
+              </select>
+            </label>
+          ))}
+        </div>
+      )}
+
       {siege.classificacao && (
         <div className="glass-panel" style={painelStyle}>
           <p style={tituloStyle}>CLÃS INSCRITOS · {siege.vagas} VAGAS</p>

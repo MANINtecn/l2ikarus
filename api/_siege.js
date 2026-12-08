@@ -5,7 +5,7 @@ import crypto from 'crypto'
 // o mesmo do botao Jogar), vale 1 minuto e e' de uso unico. So' chega aqui quem passou no requireAdmin.
 
 const JOGO = () => process.env.GAME_API_URL || 'https://play.isblade.tecx.pro'
-const ACOES = ['iniciar', 'encerrar', 'agendar', 'cancelar', 'config']
+const ACOES = ['iniciar', 'encerrar', 'agendar', 'cancelar', 'config', 'cla_nivel']
 
 function passe(segredo) {
   const corpo = Buffer.from(JSON.stringify({
@@ -27,7 +27,7 @@ export async function painelSiege(req, res) {
   if (req.method === 'POST') {
     const b = req.body || {}
     if (!ACOES.includes(b.acao)) return res.status(400).json({ error: 'Ação inválida' })
-    Object.assign(envio, { acao: b.acao, quando: b.quando, semanal: b.semanal, minMembros: b.minMembros, duracaoMin: b.duracaoMin, dropChance: b.dropChance, fechaHoras: b.fechaHoras, claSiege: b.claSiege, claJuntos: b.claJuntos, claNv1: b.claNv1, claNv2: b.claNv2, claNv3: b.claNv3 })
+    Object.assign(envio, { acao: b.acao, quando: b.quando, semanal: b.semanal, minMembros: b.minMembros, duracaoMin: b.duracaoMin, dropChance: b.dropChance, fechaHoras: b.fechaHoras, claSiege: b.claSiege, claJuntos: b.claJuntos, claNv1: b.claNv1, claNv2: b.claNv2, claNv3: b.claNv3, cla: b.cla, nivel: b.nivel })
   }
 
   const ctl = new AbortController()
