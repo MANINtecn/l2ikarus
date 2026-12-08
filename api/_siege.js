@@ -27,7 +27,7 @@ export async function painelSiege(req, res) {
   if (req.method === 'POST') {
     const b = req.body || {}
     if (!ACOES.includes(b.acao)) return res.status(400).json({ error: 'Ação inválida' })
-    Object.assign(envio, { acao: b.acao, quando: b.quando, semanal: b.semanal, minMembros: b.minMembros, duracaoMin: b.duracaoMin })
+    Object.assign(envio, { acao: b.acao, quando: b.quando, semanal: b.semanal, minMembros: b.minMembros, duracaoMin: b.duracaoMin, dropChance: b.dropChance, fechaHoras: b.fechaHoras, claSiege: b.claSiege, claJuntos: b.claJuntos, claNv1: b.claNv1, claNv2: b.claNv2, claNv3: b.claNv3 })
   }
 
   const ctl = new AbortController()
