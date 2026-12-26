@@ -340,9 +340,9 @@ function App() {
       {/* login na home nova: mesma API, com a cara do L2 Ikarus Web */}
       {isLoginOpen && ehHome && !ehSandbox && (
         <div className="ikw ikp-modal" onClick={() => { setIsLoginOpen(false); setLoginError('') }}>
-          <form className="ikp-modal-caixa" onClick={e => e.stopPropagation()} onSubmit={handlePlayerLogin}>
-            <h3>Entrar</h3>
-            <p className="ikp-mudo">Acesse sua conta para ver seu saldo de Ikoin e comprar skins.</p>
+          <form className="ikp-modal-caixa ikp-login" onClick={e => e.stopPropagation()} onSubmit={handlePlayerLogin}>
+            <h3>Entrar para jogar</h3>
+            <p className="ikp-mudo">Jogue direto no navegador, no PC ou no celular, sem instalar nada. É a primeira vez? Crie sua conta, é grátis.</p>
             {loginError && <div className="ikp-erro">{loginError}</div>}
             <input className="ikp-campo" type="text" placeholder="Login" required autoComplete="username" autoFocus
               value={loginForm.login} onChange={e => setLoginForm({ ...loginForm, login: e.target.value })} />
@@ -351,8 +351,8 @@ function App() {
             <button type="submit" className="ikw-btn alto ikp-cheio" disabled={loginLoading}>
               {loginLoading ? 'Conectando...' : 'Entrar'}
             </button>
-            <button type="button" className="ikp-link" onClick={() => { setIsLoginOpen(false); setLoginError(''); setIsRegisterOpen(true) }}>
-              Não tem conta? Criar agora
+            <button type="button" className="ikw-btn fantasma alto ikp-cheio" onClick={() => { setIsLoginOpen(false); setLoginError(''); setIsRegisterOpen(true) }}>
+              Criar conta grátis
             </button>
           </form>
         </div>

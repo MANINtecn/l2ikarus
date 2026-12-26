@@ -113,6 +113,12 @@
 }
 .ikp-modal-caixa h3 { font-size: 1.4rem; }
 .ikp-modal-caixa > * { width: 100%; }
+/* janela de entrar: titulo numa linha no celular em pe; deitado, campos e botoes lado a lado (o "Criar conta" nao pode ficar cortado) */
+@media (max-width: 480px) { .ikp-login h3 { font-size: 1.1rem; white-space: nowrap; } }
+@media (max-height: 460px) and (orientation: landscape) {
+  .ikp-login { display: grid; grid-template-columns: 1fr 1fr; max-width: 560px; padding: 1.4rem 1.6rem; }
+  .ikp-login > h3, .ikp-login > p, .ikp-login > .ikp-erro { grid-column: 1 / -1; }
+}
 .ikp-modal-caixa > svg, .ikp-modal-caixa > img { width: auto; }
 .ikp-pacotes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; }
 .ikp-pacotes button {
