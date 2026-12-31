@@ -194,8 +194,8 @@ export default function SiegeAdmin() {
             <span style={labelStyle}>SELO DO SOBERANO (SEGUNDOS, 180 = L2)</span>
             <input type="number" min="5" max="600" value={form.seloSeg} onChange={campo('seloSeg')} style={{ ...inputStyle, width: '200px' }} />
           </label>
-          <button disabled={enviando} onClick={() => { if (window.confirm('Tirar o castelo do clã dono e devolver ao servidor?')) mandar({ acao: 'devolver' }); }}>
-            Devolver o castelo ao servidor
+          <button disabled={enviando} onClick={() => mandar({ acao: 'devolver' }, 'Castelo devolvido ao servidor.', 'Tirar o castelo do clã dono e devolver ao servidor?')} style={botao(VERMELHO)}>
+            DEVOLVER O CASTELO AO SERVIDOR
           </button>
           <button disabled={enviando} onClick={() => mandar({ acao: 'config', minMembros: Number(form.minMembros), duracaoMin: Number(form.duracaoMin), dropChance: Number(form.dropChance), fechaHoras: Number(form.fechaHoras), claSiege: Number(form.claSiege), claJuntos: Number(form.claJuntos), claNv1: Number(form.claNv1), claNv2: Number(form.claNv2), claNv3: Number(form.claNv3), obraVida: Number(form.obraVida), guardaPct: Number(form.guardaPct), seloSeg: Number(form.seloSeg) }, 'Regras salvas.')} style={botao(OURO)}>SALVAR REGRAS</button>
         </div>

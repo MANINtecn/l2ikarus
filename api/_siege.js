@@ -4,12 +4,12 @@ import crypto from 'crypto'
 // no servidor do jogo (servidor a servidor), com um passe assinado de escopo 'siege' (GAME_SSO_SECRET,
 // o mesmo do botao Jogar), vale 1 minuto e e' de uso unico. So' chega aqui quem passou no requireAdmin.
 
-const JOGO = () => process.env.GAME_API_URL || 'https://play.isblade.tecx.pro'
-const ACOES = ['iniciar', 'encerrar', 'agendar', 'cancelar', 'config', 'cla_nivel']
+export const JOGO = () => process.env.GAME_API_URL || 'https://play.isblade.tecx.pro'
+const ACOES = ['iniciar', 'encerrar', 'agendar', 'cancelar', 'config', 'cla_nivel', 'devolver']
 
-function passe(segredo) {
+export function passe(segredo, escopo) {
   const corpo = Buffer.from(JSON.stringify({
-    sub: 'painel_site', esc: 'siege',
+    sub: 'painel_site', esc: escopo,
     exp: Math.floor(Date.now() / 1000) + 60,
     n: crypto.randomBytes(16).toString('hex'),
   })).toString('base64url')
@@ -23,7 +23,7 @@ export async function painelSiege(req, res) {
   const segredo = process.env.GAME_SSO_SECRET
   if (!segredo) return res.status(503).json({ error: 'Falta a variável GAME_SSO_SECRET no site.' })
 
-  const envio = { ticket: passe(segredo) }
+  const envio = { ticket: passe(segredo, 'siege') }
   if (req.method === 'POST') {
     const b = req.body || {}
     if (!ACOES.includes(b.acao)) return res.status(400).json({ error: 'Ação inválida' })

@@ -3,6 +3,7 @@ import ReferralAdmin from './ReferralAdmin'
 import LinksAdmin from './LinksAdmin'
 import GaleriaAdmin from './GaleriaAdmin'
 import SiegeAdmin from './SiegeAdmin'
+import RatesAdmin from './RatesAdmin'
 
 const TABS = [
   { id: 'overview', label: 'VISÃO GERAL' },
@@ -13,6 +14,7 @@ const TABS = [
   { id: 'links', label: 'LINKS' },
   { id: 'galeria', label: 'GALERIA' },
   { id: 'siege', label: 'SIEGE' },
+  { id: 'rates', label: 'RATES' },
 ]
 
 
@@ -923,6 +925,7 @@ export default function AdminPanel({ user, onLogout, onFechar }) {
         {tab === 'links' && <LinksAdmin />}
         {tab === 'galeria' && <GaleriaAdmin />}
         {tab === 'siege' && <SiegeAdmin />}
+        {tab === 'rates' && <RatesAdmin />}
 
         {/* ABA PERSONAGENS (edição offline) */}
         {tab === 'charmgmt' && (

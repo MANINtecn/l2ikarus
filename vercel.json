@@ -262,6 +262,10 @@
       "destination": "/api/admin?action=siege"
     },
     {
+      "source": "/api/admin/rates",
+      "destination": "/api/admin?action=rates"
+    },
+    {
       "source": "/api/player/ticket",
       "destination": "/api/player?action=ticket"
     },
