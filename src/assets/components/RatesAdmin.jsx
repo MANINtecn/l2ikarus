@@ -30,8 +30,14 @@ const GRUPOS = [
     ['RateDropItems', 'Drop dos mobs comuns', 'Chance dos espólios x este valor.'],
     ['RateRaidDropItems', 'Drop dos chefes', 'Chance do drop dos chefes x este valor (inclui o Kracha).'],
   ]],
+  ['ALCANCE', [
+    ['AlcanceArco', 'Alcance dos arqueiros (%)', '100 = igual ao L2 original (arco = 25 m no jogo). Vale para o tiro e as skills de arco. De 30 a 150.'],
+    ['AlcanceMagia', 'Alcance dos magos (%)', '100 = igual ao L2 original (Wind Strike = 30 m no jogo). Vale para toda skill lançada de longe. De 30 a 150.'],
+  ]],
 ]
 const CAMPOS = GRUPOS.flatMap(([, l]) => l.map(([k]) => k))
+const LIMITE = { MaxLevel: [1, 99], AlcanceArco: [30, 150], AlcanceMagia: [30, 150] }
+const limite = (k) => LIMITE[k] || [0, 10000]
 const numero = (v) => (String(v).trim() === '' ? NaN : Number(v))
 
 export default function RatesAdmin() {
@@ -71,7 +77,7 @@ export default function RatesAdmin() {
 
   const { rates, padrao = {}, historico = [] } = dados
   const mudou = CAMPOS.filter((k) => numero(form[k]) !== rates[k])
-  const invalido = mudou.some((k) => !Number.isFinite(numero(form[k])) || numero(form[k]) < 0)
+  const invalido = mudou.some((k) => !Number.isFinite(numero(form[k])) || numero(form[k]) < limite(k)[0] || numero(form[k]) > limite(k)[1])
 
   const salvar = async () => {
     if (!window.confirm(`Mudar agora para todos os jogadores?\n\n${mudou.map((k) => `${k}: ${rates[k]} → ${numero(form[k])}`).join('\n')}`)) return
@@ -105,7 +111,7 @@ export default function RatesAdmin() {
                 <span style={{ ...notaStyle, display: 'block' }}>{k} · {nota} Padrão: {padrao[k]}.</span>
               </span>
               <input
-                type="number" min={k === 'MaxLevel' ? 1 : 0} max={k === 'MaxLevel' ? 99 : 10000} step={k === 'MaxLevel' ? 1 : 'any'}
+                type="number" min={limite(k)[0]} max={limite(k)[1]} step={k === 'MaxLevel' ? 1 : 'any'}
                 value={form[k]} onChange={(e) => { setForm({ ...form, [k]: e.target.value }); setMsg(null) }}
                 style={{ ...inputStyle, borderColor: mudou.includes(k) ? 'var(--gold)' : 'rgba(255,255,255,0.12)' }}
               />
@@ -119,7 +125,7 @@ export default function RatesAdmin() {
           SALVAR{mudou.length ? ` (${mudou.length})` : ''}
         </button>
         <button disabled={enviando} onClick={() => { setForm(Object.fromEntries(CAMPOS.map((k) => [k, String(padrao[k])]))); setMsg(null) }} style={botao(CINZA)}>VOLTAR AO PADRÃO</button>
-        {invalido && <span style={{ ...notaStyle, color: '#ff6b6b' }}>Preencha com um número de 0 para cima.</span>}
+        {invalido && <span style={{ ...notaStyle, color: '#ff6b6b' }}>Há um valor fora do limite do campo.</span>}
         {msg && <span role="status" style={{ ...notaStyle, color: msg.tipo === 'erro' ? '#ff6b6b' : msg.tipo === 'ok' ? '#4ade80' : 'var(--text-mute)' }}>{msg.txt}</span>}
       </div>
 
