@@ -69,19 +69,19 @@ function App() {
     }).catch(() => {})
 
     // Verifica sessão jogador
-    // ?jogar=1: veio do jogo sem estar logado nele. Logado no site -> entra direto no jogo; senao -> login.
+    // ?jogar=1: veio do jogo sem estar logado nele. Logado no site -> abre a central na lista de jogos (quem escolhe entrar e' a pessoa); senao -> login.
+    // &sair=1: a pessoa saiu da conta dentro do jogo -> encerra a sessao do site tambem e abre o login, para poder entrar com outra conta.
     // ikw.painel (sessionStorage): acabou de criar conta -> abre a central (aba Jogos).
-    const querJogar = new URLSearchParams(window.location.search).get('jogar') === '1'
+    const busca = new URLSearchParams(window.location.search)
+    const querJogar = busca.get('jogar') === '1', querSair = busca.get('sair') === '1'
     if (querJogar) window.history.replaceState({}, '', '/')
-    fetch('/api/player/me').then(r => r.json()).then(async d => {
+    const saida = querSair ? fetch('/api/player/logout').catch(() => {}) : Promise.resolve()
+    saida.then(() => fetch('/api/player/me')).then(r => r.json()).then(d => {
       if (d.authenticated) {
         setPlayerData(d)
         let abrir = false
         try { abrir = sessionStorage.getItem('ikw.painel') === '1'; sessionStorage.removeItem('ikw.painel') } catch {}
-        if (querJogar) {
-          const r = await entrarNoJogo()
-          if (r) setPainelSandbox('jogador')
-        } else if (abrir) setPainelSandbox('jogador')
+        if (querJogar || abrir) setPainelSandbox('jogador')
       } else if (querJogar) setIsLoginOpen(true)
     }).catch(() => { if (querJogar) setIsLoginOpen(true) })
 
