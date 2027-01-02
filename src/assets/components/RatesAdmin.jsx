@@ -34,9 +34,13 @@ const GRUPOS = [
     ['AlcanceArco', 'Alcance dos arqueiros (%)', '100 = igual ao L2 original (arco = 25 m no jogo). Vale para o tiro e as skills de arco. De 30 a 150.'],
     ['AlcanceMagia', 'Alcance dos magos (%)', '100 = igual ao L2 original (Wind Strike = 30 m no jogo). Vale para toda skill lançada de longe. De 30 a 150.'],
   ]],
+  ['COMBATE', [
+    ['ReNoS', 'Andar de ré no S', 'Ligado: no PC, com a mira presa, o S recua de frente para o inimigo. Desligado: o personagem vira e corre. Celular e câmera isométrica não mudam.'],
+  ]],
 ]
 const CAMPOS = GRUPOS.flatMap(([, l]) => l.map(([k]) => k))
-const LIMITE = { MaxLevel: [1, 99], AlcanceArco: [30, 150], AlcanceMagia: [30, 150] }
+const LIMITE = { MaxLevel: [1, 99], AlcanceArco: [30, 150], AlcanceMagia: [30, 150], ReNoS: [0, 1] }
+const CHAVE = { ReNoS: true }      // liga e desliga (1 ou 0) em vez de número
 const limite = (k) => LIMITE[k] || [0, 10000]
 const numero = (v) => (String(v).trim() === '' ? NaN : Number(v))
 
@@ -49,7 +53,7 @@ export default function RatesAdmin() {
 
   const receber = (d) => {
     setDados(d)
-    setForm(Object.fromEntries(CAMPOS.map((k) => [k, String(d.rates[k])])))
+    setForm(Object.fromEntries(CAMPOS.map((k) => [k, String(d.rates[k] ?? '')])))
   }
 
   const carregar = async () => {
@@ -76,7 +80,7 @@ export default function RatesAdmin() {
   }
 
   const { rates, padrao = {}, historico = [] } = dados
-  const mudou = CAMPOS.filter((k) => numero(form[k]) !== rates[k])
+  const mudou = CAMPOS.filter((k) => k in rates && numero(form[k]) !== rates[k])
   const invalido = mudou.some((k) => !Number.isFinite(numero(form[k])) || numero(form[k]) < limite(k)[0] || numero(form[k]) > limite(k)[1])
 
   const salvar = async () => {
@@ -104,17 +108,25 @@ export default function RatesAdmin() {
       {GRUPOS.map(([titulo, linhas]) => (
         <div key={titulo} className="glass-panel" style={painelStyle}>
           <p style={tituloStyle}>{titulo}</p>
-          {linhas.map(([k, nome, nota]) => (
+          {linhas.filter(([k]) => k in rates).map(([k, nome, nota]) => (
             <label key={k} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
               <span style={{ flex: '1 1 260px' }}>
                 <span style={{ color: '#fff', fontSize: '0.9rem' }}>{nome}</span>
-                <span style={{ ...notaStyle, display: 'block' }}>{k} · {nota} Padrão: {padrao[k]}.</span>
+                <span style={{ ...notaStyle, display: 'block' }}>{k} · {nota} Padrão: {CHAVE[k] ? (padrao[k] ? 'ligado' : 'desligado') : padrao[k]}.</span>
               </span>
+              {CHAVE[k] ? (
+                <select value={form[k]} onChange={(e) => { setForm({ ...form, [k]: e.target.value }); setMsg(null) }}
+                  style={{ ...inputStyle, borderColor: mudou.includes(k) ? 'var(--gold)' : 'rgba(255,255,255,0.12)' }}>
+                  <option value="1" style={{ color: '#000' }}>Ligado</option>
+                  <option value="0" style={{ color: '#000' }}>Desligado</option>
+                </select>
+              ) : (
               <input
                 type="number" min={limite(k)[0]} max={limite(k)[1]} step={k === 'MaxLevel' ? 1 : 'any'}
                 value={form[k]} onChange={(e) => { setForm({ ...form, [k]: e.target.value }); setMsg(null) }}
                 style={{ ...inputStyle, borderColor: mudou.includes(k) ? 'var(--gold)' : 'rgba(255,255,255,0.12)' }}
               />
+              )}
             </label>
           ))}
         </div>
@@ -124,7 +136,7 @@ export default function RatesAdmin() {
         <button disabled={enviando || invalido || !mudou.length} onClick={salvar} style={{ ...botao(OURO), opacity: enviando || invalido || !mudou.length ? 0.4 : 1 }}>
           SALVAR{mudou.length ? ` (${mudou.length})` : ''}
         </button>
-        <button disabled={enviando} onClick={() => { setForm(Object.fromEntries(CAMPOS.map((k) => [k, String(padrao[k])]))); setMsg(null) }} style={botao(CINZA)}>VOLTAR AO PADRÃO</button>
+        <button disabled={enviando} onClick={() => { setForm(Object.fromEntries(CAMPOS.map((k) => [k, String(padrao[k] ?? '')]))); setMsg(null) }} style={botao(CINZA)}>VOLTAR AO PADRÃO</button>
         {invalido && <span style={{ ...notaStyle, color: '#ff6b6b' }}>Há um valor fora do limite do campo.</span>}
         {msg && <span role="status" style={{ ...notaStyle, color: msg.tipo === 'erro' ? '#ff6b6b' : msg.tipo === 'ok' ? '#4ade80' : 'var(--text-mute)' }}>{msg.txt}</span>}
       </div>
